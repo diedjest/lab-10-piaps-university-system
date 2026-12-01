@@ -1,0 +1,56 @@
+@startuml
+!include style.puml
+title UC04 · Указать часы участия в проекте
+hide footbox
+autonumber
+skinparam sequenceParticipantBackgroundColor #F3F7FC
+skinparam sequenceLifeLineBorderColor #A9B9CB
+
+actor "Оператор\nуниверситета" as Operator
+participant "console : ConsoleApp" as console
+participant "university : University" as university
+participant "researcher : Researcher" as researcher
+participant "project : Project" as project
+
+Operator -> console : Выбирает команду 4
+activate console
+console -> console : assignProject()
+console -> console : readLine(prompt)
+console -> university : projects()
+university --> console : список проектов
+console -> console : readLine(prompt)
+console -> console : readLine(prompt)
+console -> console : parseInteger(value)
+note over Operator, console
+  Оператор указывает социальный код,
+  название проекта и число часов.
+end note
+
+console -> university : assignProject(socialCode, projectName, hours)
+activate university
+university -> university : findResearcher(socialCode)
+note right of university
+  Проект выбирается
+  по названию из каталога.
+end note
+university -> researcher : setProjectHours(project, hours)
+activate researcher
+create participant "participation : Participation" as participation
+researcher -> participation : Participation(project, hours)
+note right of researcher
+  Сохраняется новая запись
+  или заменяется прежняя.
+end note
+researcher --> university : participation
+deactivate researcher
+university --> console : participation
+deactivate university
+console -> participation : project()
+participation --> console : project
+console -> project : name()
+project --> console : название
+console -> participation : hours()
+participation --> console : часы
+console --> Operator : Участие сохранено
+deactivate console
+@enduml

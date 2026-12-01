@@ -1,0 +1,141 @@
+@startuml
+!include style.puml
+title Университетская информационная система · проектная модель
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F3F7FC
+hide empty members
+
+abstract class Employee {
+  - socialCode: String
+  - name: String
+  - email: String
+  # Employee(socialCode: String, name: String, email: String)
+  + socialCode(): String
+  + name(): String
+  + email(): String
+}
+
+class AdministrativeEmployee {
+  + AdministrativeEmployee(socialCode: String, name: String, email: String)
+}
+
+class Researcher {
+  - researchField: String
+  - institutes: List<Institute>
+  - participations: Map<Project, Participation>
+  + Researcher(socialCode: String, name: String, email: String, researchField: String, institutes: List<Institute>)
+  + researchField(): String
+  + institutes(): List<Institute>
+  + participations(): List<Participation>
+  ~ setProjectHours(project: Project, hours: int): Participation
+}
+
+class Lecturer {
+  - courses: Set<Course>
+  + Lecturer(socialCode: String, name: String, email: String, researchField: String, institutes: List<Institute>, firstCourse: Course)
+  + courses(): List<Course>
+  ~ assignCourse(course: Course): void
+}
+
+class Faculty {
+  - name: String
+  - dean: Employee
+  - institutes: List<Institute>
+  + Faculty(name: String, dean: Employee, institutes: List<Institute>)
+  + name(): String
+  + dean(): Employee
+  + institutes(): List<Institute>
+}
+
+class Institute {
+  - name: String
+  - address: String
+  + Institute(name: String, address: String)
+  + name(): String
+  + address(): String
+}
+
+class Course {
+  - id: int
+  - name: String
+  - weeklyHours: double
+  + Course(id: int, name: String, weeklyHours: double)
+  + id(): int
+  + name(): String
+  + weeklyHours(): double
+}
+
+class Project {
+  - name: String
+  - startDate: LocalDate
+  - endDate: LocalDate
+  + Project(name: String, startDate: LocalDate, endDate: LocalDate)
+  + name(): String
+  + startDate(): LocalDate
+  + endDate(): LocalDate
+}
+
+class Participation {
+  - project: Project
+  - hours: int
+  + Participation(project: Project, hours: int)
+  + project(): Project
+  + hours(): int
+}
+
+class University {
+  - faculties: List<Faculty>
+  - institutes: Map<String, Institute>
+  - employees: Map<String, Employee>
+  - courses: Map<Integer, Course>
+  - projects: Map<String, Project>
+  - University(faculties: List<Faculty>, employees: List<Employee>, courses: List<Course>, projects: List<Project>)
+  + faculties(): List<Faculty>
+  + employeeCount(): int
+  + researchers(): List<Researcher>
+  + courses(): List<Course>
+  + projects(): List<Project>
+  + registerResearcher(socialCode: String, name: String, email: String, researchField: String, instituteNames: List<String>, firstCourseId: Integer): Researcher
+  + assignProject(socialCode: String, projectName: String, hours: int): Participation
+  + assignCourse(socialCode: String, courseId: int): void
+  + {static} demo(): University
+}
+
+class ConsoleApp {
+  - university: University
+  - input: Scanner
+  - output: PrintStream
+  + ConsoleApp(university: University, input: Scanner, output: PrintStream)
+  + run(): void
+  - showStructure(): void
+  - showStaff(): void
+  - registerResearcher(): void
+  - assignProject(): void
+  - assignCourse(): void
+  + {static} main(args: String[]): void
+}
+
+' BEGIN ASSOCIATIONS
+ConsoleApp "0..*" --> "1" University : university
+University "1" *-- "1..*" Faculty : faculties
+Faculty "1" *-- "1..*" Institute : institutes
+University "1" o-- "1..*" Employee : employees
+Faculty "0..1" --> "1" Employee : dean
+Institute "1..*" o-- "1..*" Researcher : institutes
+Researcher "1" *-- "0..*" Participation : participations
+Participation "1..*" --> "1" Project : project
+Lecturer "1..*" --> "1..*" Course : courses
+University "1" --> "1..*" Project : projects
+University "1" --> "1..*" Course : courses
+' END ASSOCIATIONS
+
+Employee <|-- AdministrativeEmployee
+Employee <|-- Researcher
+Researcher <|-- Lecturer
+
+legend bottom
+  Кафедры в University — индекс по названию. Связь исследователя
+  с проектом представлена объектом Participation. Пара
+  «исследователь, проект» уникальна. Course.id уникален.
+endlegend
+@enduml

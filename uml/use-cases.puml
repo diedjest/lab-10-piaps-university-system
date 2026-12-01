@@ -1,0 +1,22 @@
+@startuml
+!include style.puml
+title Диаграмма прецедентов
+left to right direction
+skinparam usecaseBackgroundColor #F3F7FC
+skinparam rectangleBorderColor #304860
+
+actor "Оператор\nуниверситета" as Operator
+rectangle "Университетская информационная система" {
+  usecase "UC01\nПросмотреть структуру\nуниверситета" as UC01
+  usecase "UC02\nПросмотреть сведения\nо сотрудниках" as UC02
+  usecase "UC03\nЗарегистрировать\nнаучного сотрудника" as UC03
+  usecase "UC04\nУказать часы\nучастия в проекте" as UC04
+  usecase "UC05\nНазначить\nпреподавателю курс" as UC05
+}
+
+Operator -- UC01
+Operator -- UC02
+Operator -- UC03
+Operator -- UC04
+Operator -- UC05
+@enduml
